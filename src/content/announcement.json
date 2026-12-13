@@ -1,8 +1,8 @@
 {
-  "enabled": false,
+  "enabled": true,
   "text": {
     "ar": "قافلة 28 على الابواب",
-    "fr": "29",
+    "fr": "",
     "en": ""
   },
   "link": "/donate",
@@ -11,6 +11,6 @@
     "fr": "Faire un don",
     "en": "Donate"
   },
-  "color": "red",
+  "color": "dark",
   "end_date": ""
 }
