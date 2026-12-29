@@ -70,4 +70,10 @@ fwrite($fp, json_encode($d, JSON_UNESCAPED_UNICODE));
 fflush($fp); flock($fp, LOCK_UN); fclose($fp);
 
 $h[] = $now; @file_put_contents($rl, json_encode($h), LOCK_EX);
-echo '{"ok":1}';
+
+require __DIR__ . '/telegram.php';
+$titles = ['join' => '🙋 طلب تطوع / انضمام جديد', 'sadaqa' => '🌱 طلب صدقة جارية', 'suggestion' => '💡 اقتراح جديد', 'remark' => '📝 ملاحظة جديدة', 'problem' => '⚠️ بلاغ عن مشكلة', 'thanks' => '💚 رسالة شكر'];
+$labels = ['name' => 'الاسم', 'phone' => 'الهاتف', 'email' => 'البريد', 'contact' => 'التواصل', 'wilaya' => 'الولاية', 'amount' => 'المبلغ', 'project' => 'المشروع', 'skills' => 'المهارات', 'note' => 'ملاحظة', 'message' => 'الرسالة', 'at' => 'التاريخ'];
+$rows = [];
+foreach ($labels as $k => $label) if (isset($item[$k])) $rows[$label] = $item[$k];
+cei_reply_then_notify($titles[$item['type']], $rows);
