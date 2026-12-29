@@ -31,6 +31,15 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
 
+      - name: Telegram config
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID || '6136746818' }}
+        run: |
+          if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
+            printf "<?php return ['token'=>'%s','chat_id'=>explode(',','%s')];\n" "$TG_TOKEN" "$TG_CHAT" > dist/feedback/cei-telegram-config.php
+          fi
+
       - name: Upload dist to DZSecurity via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
