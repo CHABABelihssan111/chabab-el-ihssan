@@ -10,7 +10,90 @@
   RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
 
-  # OAuth - Admin
+  # === MANAGED REDIRECTS START ===
+  # Legacy Google-indexed URLs & WordPress routes (301 Permanent -> React SPA)
+
+  # --- Donation pages ---
+  RewriteRule ^informations?-sur-le-don/?$ /donate [L,R=301,NC]
+  RewriteRule ^faire-un-don/?$ /donate [L,R=301,NC]
+  RewriteRule ^don(s|ner)?/?$ /donate [L,R=301,NC]
+  RewriteRule ^donations?/?$ /donate [L,R=301,NC]
+  RewriteRule ^contribution(s)?/?$ /donate [L,R=301,NC]
+  RewriteRule ^soutenir/?$ /donate [L,R=301,NC]
+  RewriteRule ^comment-donner/?$ /donate [L,R=301,NC]
+  RewriteRule ^rib-et-ccp/?$ /donate [L,R=301,NC]
+  RewriteRule ^ccp/?$ /donate [L,R=301,NC]
+  RewriteRule ^cpa/?$ /donate [L,R=301,NC]
+
+  # --- News, Ramadan & Eid legacy articles ---
+  RewriteRule ^fete-de-fin-du-ramadan/?$ /news [L,R=301,NC]
+  RewriteRule ^fete-fin-ramadan/?$ /news [L,R=301,NC]
+  RewriteRule ^fin-du-ramadan/?$ /news [L,R=301,NC]
+  RewriteRule ^actualites?(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^nouvelles(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^evenements?(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^events?(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^articles?(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^blog(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^ramadan(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^suhoor(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^aid(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^kafilat?(.*)$ /news [L,R=301,NC]
+  RewriteRule ^caravanes?(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^campagnes?(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^operations?(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^20[12][0-9]/[0-1][0-9](/.*)?$ /news [L,R=301,NC]
+
+  # --- Programs / Projects ---
+  RewriteRule ^(nos-)?projets?(/.*)?$ /programs [L,R=301,NC]
+  RewriteRule ^(nos-)?programmes?(/.*)?$ /programs [L,R=301,NC]
+  RewriteRule ^(nos-)?actions?(/.*)?$ /programs [L,R=301,NC]
+  RewriteRule ^activites?(/.*)?$ /programs [L,R=301,NC]
+  RewriteRule ^activities(/.*)?$ /programs [L,R=301,NC]
+  RewriteRule ^missions?(/.*)?$ /programs [L,R=301,NC]
+
+  # --- Gallery ---
+  RewriteRule ^galerie(/.*)?$ /gallery [L,R=301,NC]
+  RewriteRule ^photos?(/.*)?$ /gallery [L,R=301,NC]
+  RewriteRule ^albums?(/.*)?$ /gallery [L,R=301,NC]
+  RewriteRule ^mediatheque(/.*)?$ /gallery [L,R=301,NC]
+
+  # --- Volunteer / Participate ---
+  RewriteRule ^benevolat(/.*)?$ /volunteer [L,R=301,NC]
+  RewriteRule ^(devenir-)?benevole(s)?/?$ /volunteer [L,R=301,NC]
+  RewriteRule ^(nous-)?rejoindre/?$ /volunteer [L,R=301,NC]
+  RewriteRule ^inscriptions?/?$ /volunteer [L,R=301,NC]
+  RewriteRule ^join(-us)?/?$ /volunteer [L,R=301,NC]
+  RewriteRule ^adhesion/?$ /volunteer [L,R=301,NC]
+  RewriteRule ^participer/?$ /participate [L,R=301,NC]
+
+  # --- Sadaqa Jariya ---
+  RewriteRule ^sada[qk]a(-d?jariy?a)?/?$ /sadaqa-jariya [L,R=301,NC]
+  RewriteRule ^aumone/?$ /sadaqa-jariya [L,R=301,NC]
+
+  # --- Legal & Feedback ---
+  RewriteRule ^(politique-de-)?confidentialite/?$ /privacy-policy [L,R=301,NC]
+  RewriteRule ^privacy/?$ /privacy-policy [L,R=301,NC]
+  RewriteRule ^conditions(-d-utilisation)?/?$ /terms-of-use [L,R=301,NC]
+  RewriteRule ^mentions-legales/?$ /terms-of-use [L,R=301,NC]
+  RewriteRule ^terms/?$ /terms-of-use [L,R=301,NC]
+  RewriteRule ^(reclamation|signaler|suggestion|avis|feedbacks?)/?$ /feedback [L,R=301,NC]
+
+  # --- About / Home / Contact / Old WP taxonomies ---
+  RewriteRule ^(a-propos|qui-sommes-nous|accueil|home|about(-us)?|association|notre-association|contact(ez-nous|-us)?|kouba|alger)/?$ / [L,R=301,NC]
+  RewriteRule ^(home|index)\.html?$ / [L,R=301,NC]
+  RewriteRule ^index\.php(/.*)?$ / [L,R=301,NC]
+  RewriteRule ^(fr|ar|en)/?$ / [L,R=301,NC]
+  RewriteRule ^(category|tag|author|feed|comments)(/.*)?$ /news [L,R=301,NC]
+  RewriteRule ^wp-(content|includes|admin|json)(/.*)?$ / [L,R=301,NC]
+  # === MANAGED REDIRECTS END ===
+
+  # Normalize trailing slash for SPA routes (keep real directories untouched)
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !^/(admin|oauth|feedback|stats|images|assets|fonts|\.well-known)(/|$)
+  RewriteRule ^(.+)/$ /$1 [L,R=301]
+
+  # --- OAuth - Admin
   RewriteRule ^oauth/auth/?$ /oauth/auth.php [L,QSA]
   RewriteRule ^oauth/callback/?$ /oauth/callback.php [L,QSA]
 
@@ -53,20 +136,20 @@
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://api.github.com https://feeds.behold.so https://*.behold.so; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.facebook.com https://web.facebook.com https://www.instagram.com https://www.openstreetmap.org https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
   </If>
 
-  # Admin protection
-  <If "%{REQUEST_URI} =~ m#^/admin/#">
-    Header always set X-Robots-Tag "noindex, nofollow"
-    Header always set Cache-Control "no-store"
-  </If>
-
-  # Assets cache
+  # Assets cache (hashed Vite bundles)
   <FilesMatch "\.(js|css|woff2?)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 
-  # Admin files without cache
-  <FilesMatch "^(admin|config|sw|stats|feedback)\.(js|css|yml)$">
-    Header set Cache-Control "no-cache"
+  # Admin files without cache (overrides Assets cache above)
+  <If "%{REQUEST_URI} =~ m#^/admin/#">
+    Header always set X-Robots-Tag "noindex, nofollow"
+    Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+  </If>
+
+  <FilesMatch "^(admin|config|sw|stats|feedback|donations|bot)\.(js|css|yml|html)$">
+    Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 
   # Images cache
@@ -87,12 +170,8 @@
 
 <IfModule mod_authz_core.c>
 
-  <Files ".ftp-deploy-sync-state.json">
+  <FilesMatch "^(\.ftp-deploy-sync-state\.json|cei-.*\.(json|php|txt))$">
     Require all denied
-  </Files>
-
-  <Files "cei-feedback.json">
-    Require all denied
-  </Files>
+  </FilesMatch>
 
 </IfModule>
