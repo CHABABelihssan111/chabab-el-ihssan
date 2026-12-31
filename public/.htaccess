@@ -68,8 +68,7 @@
   RewriteRule ^participer/?$ /participate [L,R=301,NC]
 
   # --- Sadaqa Jariya ---
-  RewriteRule ^sada[qk]a(-d?jariy?a)?/?$ /sadaqa-jariya [L,R=301,NC]
-  RewriteRule ^aumone/?$ /sadaqa-jariya [L,R=301,NC]
+  RewriteRule ^(sadaqa|sadaka|sadaqa-djariya|sadaqa-jaria|sadaka-jariya|sadaka-djariya|aumone)/?$ /sadaqa-jariya [L,R=301,NC]
 
   # --- Legal & Feedback ---
   RewriteRule ^(politique-de-)?confidentialite/?$ /privacy-policy [L,R=301,NC]
@@ -77,11 +76,12 @@
   RewriteRule ^conditions(-d-utilisation)?/?$ /terms-of-use [L,R=301,NC]
   RewriteRule ^mentions-legales/?$ /terms-of-use [L,R=301,NC]
   RewriteRule ^terms/?$ /terms-of-use [L,R=301,NC]
-  RewriteRule ^(reclamation|signaler|suggestion|avis|feedbacks?)/?$ /feedback [L,R=301,NC]
+  RewriteRule ^(reclamation|signaler|suggestion|avis|feedbacks)/?$ /feedback [L,R=301,NC]
 
   # --- About / Home / Contact / Old WP taxonomies ---
   RewriteRule ^(a-propos|qui-sommes-nous|accueil|home|about(-us)?|association|notre-association|contact(ez-nous|-us)?|kouba|alger)/?$ / [L,R=301,NC]
   RewriteRule ^(home|index)\.html?$ / [L,R=301,NC]
+  RewriteRule ^index\.php/informations?-sur-le-don/?$ /donate [L,R=301,NC]
   RewriteRule ^index\.php(/.*)?$ / [L,R=301,NC]
   RewriteRule ^(fr|ar|en)/?$ / [L,R=301,NC]
   RewriteRule ^(category|tag|author|feed|comments)(/.*)?$ /news [L,R=301,NC]
