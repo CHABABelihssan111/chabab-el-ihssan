@@ -2,7 +2,16 @@ import React, { useContext, useEffect } from 'react';
 import settings from '../data/settings';
 import { LanguageContext } from '../context/LanguageContext';
 import { Link } from 'react-router-dom';
-import { FaExclamationTriangle, FaEnvelope, FaCode } from 'react-icons/fa';
+import {
+    FaExclamationTriangle,
+    FaEnvelope,
+    FaCode,
+    FaHandHoldingHeart,
+    FaSeedling,
+    FaHandsHelping,
+    FaProjectDiagram,
+    FaNewspaper,
+} from 'react-icons/fa';
 
 const ErrorPage = ({ error, resetErrorBoundary, is404 = false }) => {
     // useContext (et non useLanguage) : renvoie undefined hors du Provider au lieu de planter.
@@ -90,9 +99,20 @@ const ErrorPage = ({ error, resetErrorBoundary, is404 = false }) => {
                 {/* Liens utiles (404 uniquement) : <a> et non <Link> pour ne jamais dépendre du Router */}
                 {is404 && (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6 relative z-10">
-                        {[['/donate', t.donate, '💝'], ['/sadaqa-jariya', t.sadaqa, '🌿'], ['/volunteer', t.join, '🤝'], ['/programs', t.programs, '🏗️'], ['/news', t.news, '📰']].map(([href, label, ico]) => (
-                            <a key={href} href={href} className="luxe-link px-3 py-3 rounded-xl bg-white/70 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-200 dark:border-gray-600 font-semibold">
-                                <span aria-hidden="true" className="block text-xl mb-1">{ico}</span>{label}
+                        {[
+                            ['/donate', t.donate, FaHandHoldingHeart],
+                            ['/sadaqa-jariya', t.sadaqa, FaSeedling],
+                            ['/volunteer', t.join, FaHandsHelping],
+                            ['/programs', t.programs, FaProjectDiagram],
+                            ['/news', t.news, FaNewspaper],
+                        ].map(([href, label, Icon]) => (
+                            <a
+                                key={href}
+                                href={href}
+                                className="luxe-link px-3 py-3.5 rounded-xl bg-white/75 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-200 dark:border-gray-600 font-semibold flex flex-col items-center justify-center gap-1.5 transition hover:-translate-y-0.5 hover:shadow-md"
+                            >
+                                <Icon aria-hidden="true" className="text-lg text-[var(--brand-navy)] dark:text-[var(--brand-gold)]" />
+                                <span>{label}</span>
                             </a>
                         ))}
                     </div>
@@ -109,7 +129,7 @@ const ErrorPage = ({ error, resetErrorBoundary, is404 = false }) => {
                             <div className="bg-blue-200 dark:bg-blue-800 p-2 rounded-full text-blue-800 dark:text-blue-200">
                                 <FaEnvelope />
                             </div>
-                            <div className="text-left">
+                            <div className="text-start">
                                 <p className="font-semibold text-gray-700 dark:text-gray-200">{t.support_label}</p>
                                 <a href={`mailto:${settings.email}`} className="text-blue-600 dark:text-blue-400 hover:underline">
                                     {settings.email}
@@ -121,7 +141,7 @@ const ErrorPage = ({ error, resetErrorBoundary, is404 = false }) => {
                             <div className="bg-green-200 dark:bg-green-800 p-2 rounded-full text-green-800 dark:text-green-200">
                                 <FaCode />
                             </div>
-                            <div className="text-left">
+                            <div className="text-start">
                                 <p className="font-semibold text-gray-700 dark:text-gray-200">{t.developer_label}</p>
                                 <a href="https://www.instagram.com/fer1at_" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 font-semibold hover:underline">Zehani Ferhat</a>
                             </div>

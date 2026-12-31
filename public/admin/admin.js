@@ -388,7 +388,7 @@
     ], file: function () { return 'temoignage-' + uid() + '.json'; } }
   };
 
-  var CEI = window.CEI = { ED: ED, COLS: COLS, sha256: sha256, PIN_HASH: PIN_HASH, PIN_SALT: PIN_SALT, blank: blank, findField: findField };
+  var CEI = window.CEI = { ED: ED, COLS: COLS, sha256: sha256, PIN_HASH: PIN_HASH, PIN_SALT: PIN_SALT, blank: blank, findField: findField, S: S };
   if (typeof document === 'undefined') return;
 
   /* ---------------- رسم النماذج ---------------- */
@@ -553,13 +553,13 @@
   }
   function cached(f) { var c = S.cache[f]; return c && c.data; }
   function vSide() {
-    var v = S.view, cur = v.t === 'home' ? 'home' : v.t === 'gallery' ? 'gallery' : (v.col ? 'list|' + v.col : (v.id ? 'ed|' + v.id : ''));
+    var v = S.view, cur = v.t === 'home' ? 'home' : v.t === 'gallery' ? 'gallery' : (v.col ? 'list|' + v.col : (v.id ? 'ed|' + v.id : v.t));
     var G = [
       ['', [['home', '🏠', 'الرئيسية']]],
-      ['المحتوى', [['list|news', '📰', 'الأخبار'], ['list|activities', '🎯', 'الأنشطة والمشاريع'], ['list|testimonials', '💬', 'آراء المتابعين'], ['gallery', '🖼️', 'المعرض']]],
+      ['المحتوى', [['list|news', '📰', 'الأخبار'], ['list|activities', '🎯', 'الأنشطة والمشاريع'], ['list|testimonials', '💬', 'آراء المتابعين'], ['gallery', '🖼️', 'المعرض'], ['media', '🗂️', 'مكتبة الوسائط']]],
       ['الواجهة', [['ed|hero', '✨', 'الواجهة الكبيرة'], ['ed|campaign', '💰', 'الحملة الحالية'], ['ed|announce', '📢', 'شريط الإعلان'], ['ed|ramadan', '🌙', 'وضع رمضان'], ['ed|sadaqa', '🤲', 'الصدقة الجارية'], ['ed|payment', '💳', 'معلومات التبرع']]],
-      ['المتابعة', [['link|/admin/stats.html', '📈', 'إحصائيات الزيارات'], ['link|/admin/donations.html', '💎', 'التبرعات'], ['link|/admin/feedback.html', '🗣️', 'الشكاوى والاقتراحات']]],
-      ['النظام', [['ed|maintenance', '🛑', 'تعطيل الموقع']]]
+      ['المتابعة والتحكم', [['link|/admin/stats.html', '📈', 'إحصائيات الزيارات'], ['link|/admin/donations.html', '💎', 'إدارة التبرعات'], ['link|/admin/feedback.html', '🗣️', 'صندوق الرسائل'], ['link|/admin/bot.html', '🤖', 'بوت تيليغرام']]],
+      ['أدوات متقدمة', [['seo', '🔍', 'SEO والتحويلات 301'], ['history', '📜', 'سجل النشر والتراجع'], ['tools', '🧰', 'النسخ الاحتياطي والأمان'], ['health', '❤️', 'فحص صحة الموقع'], ['ed|maintenance', '🛑', 'تعطيل الموقع']]]
     ];
     return '<aside class="side"><div class="sbrand"><div class="lg">' + logoImg() + '</div><div><b>شباب الإحسان</b><small>لوحة التحكم</small></div></div><nav>' +
       G.map(function (g) { return (g[0] ? '<h4>' + g[0] + '</h4>' : '') + g[1].map(function (i) { return '<button type="button" class="si' + (i[0] === cur ? ' on' : '') + '" data-open="' + i[0] + '"><span>' + i[1] + '</span>' + i[2] + '</button>'; }).join(''); }).join('') +
@@ -609,7 +609,8 @@
     var rec = S.commits && S.commits.length ? '<h2>🕒 آخر التعديلات</h2><div class="rec">' + S.commits.map(function (c) { return '<div><span>' + esc((c.commit.message || '').split('\n')[0]) + '</span><small>' + ago(c.commit.author.date) + '</small></div>'; }).join('') + '</div>' : '';
     var mOn = !!(ST.maintenance && ST.maintenance.enabled);
     var mBar = '<div class="blk" data-open="ed|maintenance" tabindex="0" style="margin:0 0 14px;border:2px solid ' + (mOn ? '#c0392b' : '#27ae60') + '"><div class="th"><span>🛑</span></div><div class="tx"><b>🛑 تعطيل الموقع <u class="' + (mOn ? 'off' : 'on') + '">' + (mOn ? 'معطّل حالياً' : 'يعمل') + '</u></b><small>اضغط هنا لتعطيل الموقع أو إعادة تشغيله</small><span class="go">تعديل ‹</span></div></div>';
-    return mBar + stats + quick + camp + '<h2>🔝 الشريط العلوي <small>(في كل الصفحات)</small></h2><div class="map">' + top + '</div>' +
+    var proSlot = window.CEI_PRO && window.CEI_PRO.homeWidgets ? window.CEI_PRO.homeWidgets() : '';
+    return proSlot + mBar + stats + quick + camp + '<h2>🔝 الشريط العلوي <small>(في كل الصفحات)</small></h2><div class="map">' + top + '</div>' +
       '<h2>🗺️ خريطة الصفحة الرئيسية <small>(من الأعلى إلى الأسفل كما يراها الزائر — اضغط على أي قسم لتعديله)</small></h2><div class="map">' + order + '</div>' +
       '<h2>📄 صفحات أخرى</h2><div class="map">' + other + '</div>' + rec +
       '<div class="tipbox">💡 كل تعديل يُحفظ في <b>commit واحد</b> ويظهر في الموقع بعد حوالي دقيقة.<br>💡 الصور تُصغَّر تلقائياً — ارفعها كما هي من الهاتف.<br>💡 أخطأت؟ زر «↩️ تراجع عن آخر تغيير» يعيد آخر قسم عدّلته كما كان.</div>';
@@ -629,15 +630,17 @@
         if (col === 'testimonials' && d.is_approved === false) bd = '<em>مخفي</em>';
         else if (col === 'news' && d.date && String(d.date).slice(0, 10) > todayStr()) bd = '<em class="sch">⏰ مجدول ' + esc(String(d.date).slice(0, 10)) + '</em>';
         else if (d.is_pinned) bd = '<em>📌 مثبّت</em>';
-        return '<div class="lcard' + (col === 'testimonials' ? ' round' : '') + '" data-open="entry|' + col + '|' + esc(it.path) + '" tabindex="0"><div class="cimg">' + (d.image_url ? '<img src="' + esc(imgSrc(d.image_url)) + '" alt="" loading="lazy">' : '<span>📷</span>') + '</div><div class="cb"><b>' + esc(itemTitle(col, d)) + '</b>' + bd + '<small>' + esc(d.date || T3(d.role) || '') + '</small><span class="go">✏️ تعديل</span></div></div>';
+        var langBadges = (col !== 'testimonials' && d.title) ? '<div class="lbadges">' + [['ar', 'AR'], ['fr', 'FR'], ['en', 'EN']].map(function (lg) { return '<i class="' + (d.title[lg[0]] ? 'ok' : 'no') + '">' + lg[1] + '</i>'; }).join('') + '</div>' : '';
+        return '<div class="lcard' + (col === 'testimonials' ? ' round' : '') + '" data-open="entry|' + col + '|' + esc(it.path) + '" tabindex="0"><div class="cimg">' + (d.image_url ? '<img src="' + esc(imgSrc(d.image_url)) + '" alt="" loading="lazy">' : '<span>📷</span>') + '</div><div class="cb"><b>' + esc(itemTitle(col, d)) + '</b>' + bd + langBadges + '<small>' + esc(d.date || T3(d.role) || '') + '</small><span class="go">✏️ تعديل</span></div></div>';
       }).join('') + '</div>';
   }
   function vForm() {
     var e = S.edit, v = S.view;
     if (!e) return subHead('…') + '<div class="empty">⏳ جارٍ التحميل…</div>';
     var title = e.kind === 'entry' ? (e.def.icon + ' ' + (e.isNew ? e.def.one + ' جديد' : 'تعديل ' + e.def.one)) : e.def.icon + ' ' + e.def.title;
-    var del = e.kind === 'entry' && !e.isNew ? '<button class="btn danger" type="button" data-act="del">🗑 حذف</button>' : '';
-    return subHead(title, del) + (e.def.sub ? '<p class="sub">' + esc(e.def.sub) + '</p>' : '') +
+    var del = e.kind === 'entry' && !e.isNew ? '<button class="btn ghost" type="button" data-pro="dup">📋 نسخ كجديد</button><button class="btn danger" type="button" data-act="del">🗑 حذف</button>' : '';
+    var tplBar = (e.kind === 'entry' && e.isNew && e.col === 'news' && window.CEI_PRO && window.CEI_PRO.newsTemplatesBar) ? window.CEI_PRO.newsTemplatesBar() : '';
+    return subHead(title, del) + (e.def.sub ? '<p class="sub">' + esc(e.def.sub) + '</p>' : '') + tplBar +
       '<div class="note">💡 يكفي كتابة <b>العربية</b>؛ إن تُرك حقل لغة فارغاً يُعرض نص لغة أخرى تلقائياً.</div><div class="form">' + F(e.def.f, e.data, []) + '</div>';
   }
   function vGallery() {
@@ -660,10 +663,13 @@
   }
   function vSave() {
     var e = S.edit; if (!e) return '';
-    return '<div class="savebar"><span id="sbmsg" class="' + (e.dirty ? 'dirty' : '') + '">' + (e.dirty ? '● لديك تعديلات غير محفوظة' : 'لا تعديلات بعد') + '</span><button class="btn ghost" type="button" data-act="back">إلغاء</button><button class="btn red big" type="button" data-act="save">💾 حفظ ونشر</button></div>';
+    return '<div class="savebar"><span id="sbmsg" class="' + (e.dirty ? 'dirty' : '') + '">' + (e.dirty ? '● لديك تعديلات غير محفوظة' : 'لا تعديلات بعد') + '</span>' + (e.orig ? '<button class="btn ghost" type="button" data-pro="diff">👁 معاينة التغييرات</button>' : '') + '<button class="btn ghost" type="button" data-act="back">إلغاء</button><button class="btn red big" type="button" data-act="save">💾 حفظ ونشر</button></div>';
   }
   function vShell() {
-    var v = S.view, body = v.t === 'home' ? vHome() : v.t === 'list' ? vList() : v.t === 'gallery' ? vGallery() : vForm();
+    var v = S.view;
+    var body = (window.CEI_PRO && window.CEI_PRO.hasView && window.CEI_PRO.hasView(v.t))
+      ? window.CEI_PRO.renderView(v.t)
+      : (v.t === 'home' ? vHome() : v.t === 'list' ? vList() : v.t === 'gallery' ? vGallery() : vForm());
     return '<div class="shell">' + vSide() + '<div class="content">' + vHead() + '<main>' + body + '</main></div></div>' + (v.t === 'form' || v.t === 'gallery' ? vSave() : '');
   }
   function render() {
@@ -717,6 +723,7 @@
     var a = s.split('|');
     if (a[0] === 'link') { location.href = a[1]; return; }
     go(function () {
+      if (window.CEI_PRO && window.CEI_PRO.hasView && window.CEI_PRO.hasView(a[0])) { window.CEI_PRO.openView(a[0]); return; }
       if (a[0] === 'ed') openEd(a[1]); else if (a[0] === 'gallery') openEd('gallery');
       else if (a[0] === 'list') openList(a[1]); else if (a[0] === 'entry') openEntry(a[1], a[2] || null); else goHome();
     });
@@ -904,7 +911,10 @@
     ['المعرض', 'gallery', '🖼️', 'صور الموقع'], ['الواجهة الكبيرة', 'ed|hero', '✨', 'الصورة الأولى للزائر'], ['الحملة الحالية', 'ed|campaign', '💰', 'المبلغ والهدف والتاريخ'],
     ['شريط الإعلان', 'ed|announce', '📢', 'يظهر أعلى كل الصفحات'], ['وضع رمضان', 'ed|ramadan', '🌙', 'العدّ التنازلي والسلة'], ['الصدقة الجارية', 'ed|sadaqa', '🤲', 'المشاريع الدائمة'],
     ['معلومات الدفع', 'ed|payment', '💳', 'الحسابات والأرقام'], ['تعطيل الموقع', 'ed|maintenance', '🛑', 'وضع الصيانة'],
-    ['إدارة التبرعات', 'link|/admin/donations.html', '💎', 'المتبرعون والإيصالات والحملات'], ['الشكاوى والاقتراحات', 'link|/admin/feedback.html', '🗣️', 'رسائل وملاحظات الزوار'], ['إحصائيات الزيارات', 'link|/admin/stats.html', '📈', 'الزوار والمصادر']
+    ['إدارة التبرعات', 'link|/admin/donations.html', '💎', 'المتبرعون والإيصالات والحملات'], ['الشكاوى والاقتراحات', 'link|/admin/feedback.html', '🗣️', 'رسائل وملاحظات الزوار'], ['إحصائيات الزيارات', 'link|/admin/stats.html', '📈', 'الزوار والمصادر'],
+    ['بوت تيليغرام', 'link|/admin/bot.html', '🤖', 'إعدادات البوت، Webhook، الإرسال الجماعي'], ['SEO والتحويلات 301', 'seo', '🔍', 'إصلاح روابط قوقل وتحويلات htaccess'],
+    ['مكتبة الوسائط', 'media', '🗂️', 'إدارة جميع الصور المرفوعة'], ['سجل النشر والتراجع', 'history', '📜', 'آخر 25 تحديث وإمكانية الاسترجاع'],
+    ['النسخ الاحتياطي والأمان', 'tools', '🧰', 'تصدير/استعادة JSON، توليد PIN وروابط UTM'], ['فحص صحة الموقع', 'health', '❤️', 'اختبار الروابط والسرعة والتحويلات']
   ];
   function palOpen() {
     if (S.screen !== 'app') return;
@@ -965,6 +975,17 @@
   setInterval(function () { var c = document.getElementById('mcclk'); if (c) c.textContent = clockTxt(); }, 1000);
   window.addEventListener('online', function () { toast('عاد الاتصال بالإنترنت'); var n = document.getElementById('mcnet'); if (n) { n.className = 'pill ok'; n.lastChild.textContent = 'متصل'; } });
   window.addEventListener('offline', function () { toast('انقطع الاتصال — لن يتم الحفظ حتى يعود', true); var n = document.getElementById('mcnet'); if (n) { n.className = 'pill bad'; n.lastChild.textContent = 'بلا إنترنت'; } });
+
+  /* تصدير أدوات داخلية لملف الإضافات الاحترافية admin-pro.js */
+  Object.assign(CEI, {
+    REPO: REPO, BRANCH: BRANCH, UP_DIR: UP_DIR,
+    esc: esc, ic: ic, T3: T3, ago: ago, kb: kb, uid: uid, todayStr: todayStr, slugify: slugify,
+    ghr: ghr, utf8b64: utf8b64, readJson: readJson, listDir: listDir, jsonText: jsonText, commitFiles: commitFiles,
+    cached: cached, clone: clone, render: render, toast: toast, busy: busy, fail: fail, deployBanner: deployBanner,
+    subHead: subHead, openAny: openAny, goHome: goHome, loadHome: loadHome, openList: openList, openEntry: openEntry,
+    imgSrc: imgSrc, isImage: isImage, pickFiles: pickFiles, addPending: addPending, markDirty: markDirty,
+    store: store, sess: sess
+  });
 
   /* ---------------- الإقلاع ---------------- */
   function boot() {

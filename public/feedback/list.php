@@ -1,42 +1,100 @@
 <?php
-// قراءة / حذف الرسائل — محمي بنفس كود الإحصائيات (يتحقق منه الخادم).
+// قراءة / إدارة الرسائل والاستمارات — محمي بنفس كود الإحصائيات
 header('Cache-Control: no-store');
 header('Content-Type: application/json; charset=utf-8');
 
-$HASH = 'f7577a42ddd9f4f1929a858f1ad4180d9fb332b99e6cb9a799e895993e3263a5'; // نفس بصمة كود الإحصائيات
-$ext = dirname($_SERVER['DOCUMENT_ROOT'] ?? __DIR__) . '/cei-stats-code.txt';
-if (is_file($ext)) { $x = strtolower(trim((string)@file_get_contents($ext))); if (preg_match('/^[a-f0-9]{64}$/', $x)) $HASH = $x; }
+require __DIR__ . '/telegram.php';
 
-$rl = sys_get_temp_dir() . '/cei-rl-fblist-' . substr(hash('sha256', 'cei-rl:' . ($_SERVER['REMOTE_ADDR'] ?? 'x')), 0, 24);
-$now = time();
-$f = is_file($rl) ? json_decode((string)@file_get_contents($rl), true) : [];
-$f = array_values(array_filter(is_array($f) ? $f : [], function ($t) use ($now) { return $t > $now - 600; }));
-if (count($f) >= 8) { http_response_code(429); echo '{"error":"too_many_attempts"}'; exit; }
+if (!cei_rate_limit('fblist', 8, 600, false)) {
+    http_response_code(429);
+    echo '{"error":"too_many_attempts"}';
+    exit;
+}
 
 $code = (string)($_POST['code'] ?? '');
-if (!hash_equals($HASH, hash('sha256', 'cei-stats-v1:' . $code))) {
-    $f[] = $now; @file_put_contents($rl, json_encode($f), LOCK_EX);
-    sleep(1); http_response_code(403); echo '{"error":"forbidden"}'; exit;
+if (!cei_admin_verify($code)) {
+    cei_rate_record('fblist', 600);
+    sleep(1);
+    http_response_code(403);
+    echo '{"error":"forbidden"}';
+    exit;
 }
 
-$file = '';
-foreach (array_unique([dirname($_SERVER['DOCUMENT_ROOT'] ?? __DIR__) . '/cei-feedback.json', __DIR__ . '/cei-feedback.json', rtrim(sys_get_temp_dir(), '/') . '/cei-feedback.json']) as $cand) {
-    if (is_file($cand)) { $file = $cand; break; }
-}
-$d = $file !== '' ? json_decode((string)@file_get_contents($file), true) : [];
-if (!is_array($d)) $d = [];
+$d = cei_read_json('cei-feedback.json', []);
+$dirty = false;
 
 $del = (string)($_POST['delete'] ?? '');
-$seen = (string)($_POST['seen'] ?? '');   // id أو "all"
-$val = (($_POST['val'] ?? '1') === '0') ? 0 : 1;
-$dirty = false;
-if ($file !== '' && $del !== '' && preg_match('/^[a-f0-9]{12}$/', $del)) {
-    $d = array_values(array_filter($d, function ($i) use ($del) { return ($i['id'] ?? '') !== $del; }));
+if ($del !== '' && preg_match('/^[a-f0-9]{12}$/', $del)) {
+    $d = array_values(array_filter($d, function ($i) use ($del) {
+        return ($i['id'] ?? '') !== $del;
+    }));
     $dirty = true;
 }
-if ($file !== '' && $seen !== '' && ($seen === 'all' || preg_match('/^[a-f0-9]{12}$/', $seen))) {
-    foreach ($d as &$i) { if ($seen === 'all' || ($i['id'] ?? '') === $seen) $i['seen'] = $val; }
-    unset($i); $dirty = true;
+
+$bulkDel = (string)($_POST['bulk_delete'] ?? '');
+if ($bulkDel !== '') {
+    $ids = array_values(array_filter(array_map('trim', explode(',', $bulkDel)), function ($x) {
+        return (bool)preg_match('/^[a-f0-9]{12}$/', $x);
+    }));
+    if ($ids) {
+        $d = array_values(array_filter($d, function ($i) use ($ids) {
+            return !in_array($i['id'] ?? '', $ids, true);
+        }));
+        $dirty = true;
+    }
 }
-if ($dirty) file_put_contents($file, json_encode($d, JSON_UNESCAPED_UNICODE), LOCK_EX);
+
+$seen = (string)($_POST['seen'] ?? '');
+$val = (($_POST['val'] ?? '1') === '0') ? 0 : 1;
+if ($seen !== '' && ($seen === 'all' || preg_match('/^[a-f0-9]{12}$/', $seen))) {
+    foreach ($d as &$i) {
+        if ($seen === 'all' || ($i['id'] ?? '') === $seen) {
+            $i['seen'] = $val;
+            if (!isset($i['status']) || $i['status'] === 'new' || $i['status'] === 'seen') {
+                $i['status'] = $val ? 'seen' : 'new';
+            }
+        }
+    }
+    unset($i);
+    $dirty = true;
+}
+
+$setStatusId = (string)($_POST['set_status_id'] ?? '');
+$newStatus = (string)($_POST['status'] ?? '');
+if ($setStatusId !== '' && preg_match('/^[a-f0-9]{12}$/', $setStatusId) && in_array($newStatus, ['new', 'seen', 'replied', 'archived'], true)) {
+    foreach ($d as &$i) {
+        if (($i['id'] ?? '') === $setStatusId) {
+            $i['status'] = $newStatus;
+            $i['seen'] = ($newStatus === 'new') ? 0 : 1;
+            $dirty = true;
+            break;
+        }
+    }
+    unset($i);
+}
+
+$noteId = (string)($_POST['note_id'] ?? '');
+if ($noteId !== '' && preg_match('/^[a-f0-9]{12}$/', $noteId)) {
+    $noteVal = mb_substr(trim(strip_tags((string)($_POST['admin_note'] ?? ''))), 0, 500);
+    foreach ($d as &$i) {
+        if (($i['id'] ?? '') === $noteId) {
+            $i['admin_note'] = $noteVal;
+            $dirty = true;
+            break;
+        }
+    }
+    unset($i);
+}
+
+if ($dirty) {
+    cei_write_json('cei-feedback.json', $d);
+}
+
+// ضمان توافق الحقول للواجهة الجديدة
+foreach ($d as &$i) {
+    if (!isset($i['status'])) $i['status'] = !empty($i['seen']) ? 'seen' : 'new';
+    if (!isset($i['admin_note'])) $i['admin_note'] = '';
+}
+unset($i);
+
 echo json_encode(['items' => $d], JSON_UNESCAPED_UNICODE);
